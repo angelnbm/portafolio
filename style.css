@@ -968,6 +968,10 @@ article { display: none; }
         transition: var(--transition1);
     }
 
+    /* Portada vertical (app movil): el recorte toma la parte superior
+       para que se vea el encabezado de la app. */
+    .project-img.is-portrait img { object-position: top; }
+
     .project-img::before {
         content: '';
         position: absolute;
@@ -1207,7 +1211,14 @@ textarea.form-input {
 @media (min-width: 450px) {
     .clients-item { min-width: calc(33.33% - 10px); }
 
-    .project-img, .blog-banner-box { height: auto; }
+    .blog-banner-box { height: auto; }
+
+    /* Marco uniforme para las portadas: evita que una captura vertical
+       (app movil) desalinee el resto de proyectos del grid. */
+    .project-img {
+        height: auto;
+        aspect-ratio: 16 / 10;
+    }
 }
 
 @media (min-width: 580px) {
@@ -1908,11 +1919,15 @@ textarea.form-input {
 
 .gallery-container {
     display: flex;
+    align-items: center;
     transition: transform 0.3s ease;
 }
 
 .gallery-container img {
     width: 100%;
+    height: clamp(280px, 60vh, 520px);
+    object-fit: contain;
+    background: var(--jet);
     flex-shrink: 0;
     border-radius: 16px;
     display: block;
