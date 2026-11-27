@@ -875,6 +875,26 @@ article { display: none; }
     white-space: nowrap;
 }
 
+/* Icono que viaja del filtro a las cards que usan esa tecnologia */
+.tech-flight {
+    position: fixed;
+    z-index: 999;
+    display: block;
+    pointer-events: none;
+    color: var(--orange-yellow-crayola);
+    font-size: 20px;
+    will-change: transform, opacity;
+}
+
+.project-item.tech-hit .project-img { animation: techHit .45s ease; }
+
+@keyframes techHit {
+    50% {
+        box-shadow: 0 0 0 3px var(--orange-yellow-crayola),
+                    0 0 24px hsla(192, 100%, 72%, .45);
+    }
+}
+
 .filter-list { display: none; }
 
 .filter-select-box { 

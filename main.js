@@ -198,6 +198,54 @@ function updateGalleryButtons() {
 
 // Technology Filter Functionality
 const techFilterBtns = document.querySelectorAll('[data-tech-filter]');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let flightRun = 0;
+
+// Vuela un clon del icono del filtro hasta cada card que usa esa tecnologia.
+function flyIconToCards(button, cards, run) {
+    if (reduceMotion.matches || window.innerWidth < 768) return;
+
+    const icon = button.querySelector('ion-icon');
+    if (!icon || !cards.length) return;
+
+    const from = icon.getBoundingClientRect();
+
+    cards.forEach(function(card, i) {
+        const figure = card.querySelector('.project-img');
+        if (!figure) return;
+        const target = figure.getBoundingClientRect();
+
+        const clone = icon.cloneNode(true);
+        clone.className = 'tech-flight';
+        clone.style.left = from.left + 'px';
+        clone.style.top = from.top + 'px';
+        clone.style.width = from.width + 'px';
+        clone.style.height = from.height + 'px';
+        document.body.appendChild(clone);
+
+        const dx = target.right - 26 - from.left;
+        const dy = target.top + 26 - from.top;
+
+        const anim = clone.animate([
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+            { transform: 'translate(' + dx * .5 + 'px, ' + (dy * .35 - 40) + 'px) scale(1.25)', opacity: 1, offset: .55 },
+            { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.9)', opacity: 1 },
+            { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.4)', opacity: 0 }
+        ], {
+            duration: 620,
+            delay: i * 130,
+            easing: 'cubic-bezier(.3, .7, .2, 1)',
+            fill: 'both'
+        });
+
+        anim.finished.then(function() {
+            clone.remove();
+            if (run !== flightRun) return;
+            card.classList.add('tech-hit');
+            setTimeout(function() { card.classList.remove('tech-hit'); }, 450);
+        }).catch(function() { clone.remove(); });
+    });
+}
 
 // Filtrado por tecnología
 techFilterBtns.forEach(btn => {
@@ -210,9 +258,26 @@ techFilterBtns.forEach(btn => {
         
         // Obtener tecnología seleccionada
         activeTechFilter = this.dataset.techFilter;
-        
+
+        // Cancela vuelos y arranques pendientes de un clic anterior
+        flightRun++;
+        document.querySelectorAll('.tech-flight').forEach(el => el.remove());
+
         // Aplicar filtros
         applyFilters();
+
+        if (activeTechFilter === 'all') return;
+
+        const run = flightRun;
+        // Las cards entran con scaleUp (.25s): medir despues para apuntar al rect final
+        setTimeout(function() {
+            if (run !== flightRun) return;
+            const cards = [...filterItems].filter(el =>
+                el.classList.contains('active') &&
+                (el.dataset.tech || '').toLowerCase().includes(activeTechFilter.toLowerCase()));
+
+            flyIconToCards(btn, cards.slice(0, 6), run);
+        }, 300);
     });
 });
 
